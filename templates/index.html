@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Expense Tracker</h1>
+        <p class="subtitle">Manage your daily expenses easily</p>
+
+        <div class="summary">
+            <h3>Total Expenses</h3>
+            <h2>₦{{ "%.2f"|format(total) }}</h2>
+        </div>
+
+        <div class="form-section">
+            <h2>Add New Expense</h2>
+
+            <form action="/add" method="POST">
+
+                <label>Description</label>
+                <input type="text" name="description"
+                       placeholder="What did you spend on?" required>
+
+                <label>Amount (₦)</label>
+                <input type="number" name="amount"
+                       step="0.01" min="0.01" required>
+
+                <label>Category</label>
+                <select name="category" required>
+                    <option value="">Select category</option>
+                    <option>Food</option>
+                    <option>Transport</option>
+                    <option>Bills</option>
+                    <option>Shopping</option>
+                    <option>Other</option>
+                </select>
+
+                <label>Date</label>
+                <input type="date" name="expense_date" required>
+
+                <button type="submit">Add Expense</button>
+
+            </form>
+        </div>
+
+        <div class="expense-section">
+            <h2>Expense History</h2>
+
+            {% if expenses %}
+                <table>
+                    <tr>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+
+                    {% for expense in expenses %}
+                    <tr>
+                        <td>{{ expense.description }}</td>
+                        <td>₦{{ "%.2f"|format(expense.amount) }}</td>
+                        <td>{{ expense.category }}</td>
+                        <td>{{ expense.expense_date }}</td>
+                        <td>
+                            <form action="/delete/{{ expense.id }}" method="POST">
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            {% else %}
+                <p class="empty">No expenses recorded yet.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+</html>
